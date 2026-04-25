@@ -9,24 +9,40 @@ import {
  * Responsável por buscar e formatar dados de pessoa fake.
  */
 export class PessoaService {
-  static API_URL = "https://www.4devs.com.br/ferramentas_online.php";
-
   /**
    * Gera uma pessoa fake usando a API 4Devs
    */
   static async gerarPessoaFake() {
-    const res = await fetch(PessoaService.API_URL, {
+    const API_ENDPOINT = "https://www.4devs.com.br/ferramentas_online.php";
+    
+    const headers = {
+      "accept": "*/*",
+      "content-type": "application/x-www-form-urlencoded",
+    };
+
+    const bodyParams = new URLSearchParams();
+    bodyParams.append("acao", "gerar_pessoa");
+    bodyParams.append("sexo", "I");
+    bodyParams.append("pontuacao", "S");
+    bodyParams.append("idade", "0");
+    bodyParams.append("cep_estado", "");
+    bodyParams.append("txt_qtde", "1");
+    bodyParams.append("cep_cidade", "");
+
+    const response = await fetch(API_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: "acao=gerar_pessoa&sexo=I&pontuacao=S&idade=0&cep_estado=&txt_qtde=1&cep_cidade=&formato=json",
+      headers: headers,
+      body: bodyParams.toString()
     });
 
-    if (!res.ok) {
-      throw new ApiError("Falha na requisição", res.status);
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new ApiError(`4devs - Fetch error : ${response.status} : ${errorText}`);
     }
 
-    const data = await res.json();
-    return data[0];
+    const data = await response.json();
+    
+    return Array.isArray(data) ? data[0] : data;
   }
 
   /**
